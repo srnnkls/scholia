@@ -37,7 +37,7 @@
 (declare-function forge-visit-topic "ext:forge-commands" (topic))
 (declare-function evil-make-intercept-map "ext:evil-core"
                   (keymap &optional state aux))
-(declare-function evil-insert-state "ext:evil-states" (&optional arg))
+(declare-function evil-insert-state "ext:evil-states" (&optional arg) t)
 
 (defvar forge-buffer-topic)
 

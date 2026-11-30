@@ -6,9 +6,18 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  test:
+  gate:
+    name: ${{ matrix.os }} / Emacs ${{ matrix.emacs-version }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -20,52 +29,14 @@ jobs:
         shell: bash
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: jcs090218/setup-emacs@master
+      - uses: jcs090218/setup-emacs@ffd830bca5865932d99c3d179263d8b0ebdd00c0 # v3
         with:
           version: ${{ matrix.emacs-version }}
 
-      - uses: emacs-eask/setup-eask@master
-        with:
-          version: 'snapshot'
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
 
-      - name: Install dependencies
-        run: eask install-deps --dev
+      - run: eask install-deps --dev
 
-      - name: Report SQLite availability
-        run: eask exec emacs -Q --batch --eval "(princ (format \"sqlite-available-p=%S\" (and (fboundp 'sqlite-available-p) (sqlite-available-p))))"
-
-      - name: Compile sources
-        run: eask compile --strict
-
-      - name: Compile tests
-        run: eask run script compile-tests
-
-      - name: Check indentation
-        run: eask run script indent
-
-      - name: Test
-        run: eask run script test
-
-      - name: Check documentation
-        if: matrix.emacs-version == '31.1'
-        run: eask run script checkdoc
-
-      - name: Lint package
-        if: matrix.emacs-version == '31.1'
-        run: eask run script package
-
-      - name: Clean generated files
-        if: always()
-        run: eask run script clean-generated
-
-      - name: Check clean tree
-        if: always()
-        run: |
-          test -z "$(find . -name '*.elc' -print -quit)"
-          if git ls-files | grep -E '\.elc$|(^|/)(\.eask|build|dist)/'; then
-            exit 1
-          fi
-          git diff --exit-code
-          test -z "$(git status --porcelain --untracked-files=all)"
+      - run: mise run loqui:check
