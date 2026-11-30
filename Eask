@@ -23,6 +23,8 @@
                                               "corfu-cera.el"
                                               "evil-cera.el")))
 
+;; `eask lint package' installs a missing package-lint into eask's global
+;; directory, and the package list it then lints against has lost cera.
 (development
  (depends-on "corfu")
  (depends-on "evil")
@@ -30,7 +32,8 @@
  (depends-on "magit")
  (depends-on "magit-section")
  (depends-on "marginalia")
- (depends-on "org-remark"))
+ (depends-on "org-remark")
+ (depends-on "package-lint"))
 
 (load-paths "./test")
 
@@ -53,6 +56,10 @@
 ;; repository instead.
 (setenv "GIT_DIR")
 (setenv "GIT_INDEX_FILE")
+
+;; Cloning cera would also record its checkout in the project list, a file
+;; outside .eask.
+(setq package-vc-register-as-project nil)
 
 (load (expand-file-name ".loqui/elisp/strict.el"
                         (file-name-directory load-file-name))
