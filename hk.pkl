@@ -4,8 +4,9 @@ import ".loqui/hk/elisp.pkl"
 
 local elispGlob = List("**/*.el", "Eask")
 
-// `eask run script' hands its command over through one file under ~/.eask,
-// so two scripts at once both run whichever command was written last.
+// Two eask commands at once break each other: each writes the cera recipe
+// under .eask while loading Eask, and `eask run script' hands its command
+// over through one file under ~/.eask.
 local function serial(steps: Mapping<String, Step>): Mapping<String, Step> = new {
   for (name, step in steps) {
     [name] = (step) { exclusive = true }
@@ -14,7 +15,7 @@ local function serial(steps: Mapping<String, Step>): Mapping<String, Step> = new
 
 hooks = gate.standard(
   new Mapping<String, Step> {
-    ...elisp.fast
+    ...serial(elisp.fast)
     ...serial(new Mapping<String, Step> {
       ["elisp-compile-tests"] {
         glob = elispGlob
