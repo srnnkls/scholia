@@ -1,0 +1,34 @@
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import ".loqui/hk/gate.pkl"
+import ".loqui/hk/elisp.pkl"
+
+local elispGlob = List("**/*.el", "Eask")
+
+// `eask run script' hands its command over through one file under ~/.eask,
+// so two scripts at once both run whichever command was written last.
+local function serial(steps: Mapping<String, Step>): Mapping<String, Step> = new {
+  for (name, step in steps) {
+    [name] = (step) { exclusive = true }
+  }
+}
+
+hooks = gate.standard(
+  new Mapping<String, Step> {
+    ...elisp.fast
+    ...serial(new Mapping<String, Step> {
+      ["elisp-compile-tests"] {
+        glob = elispGlob
+        check = "eask run script compile-tests"
+      }
+      ["elisp-indent-tests"] {
+        glob = elispGlob
+        check = "eask run script indent"
+      }
+    })
+    ["generated-untracked"] {
+      check = #"! git ls-files | grep -E '\.elc$|(^|/)(\.eask|build|dist)/'"#
+    }
+  },
+  serial(elisp.heavy),
+  new Mapping<String, Step> { ...elisp.fixers }
+)

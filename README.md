@@ -135,14 +135,17 @@ Commands without a key:
 The package is built and tested with [Eask](https://emacs-eask.github.io/):
 
 ```sh
+mise install                     # eask, hk and the git hooks
 eask install-deps --dev          # cera plus the optional integrations the tests load
-eask compile --strict            # byte-compile the sources, warnings as errors
+mise run loqui:check             # every check: compile, lint, indentation, ERT
 eask run script test             # the ERT suites under test/
 eask run script compile-tests    # byte-compile the suites
 eask run script indent           # check indentation of sources and tests
-eask run script checkdoc         # check docstrings
-eask run script package          # package lint
 ```
+
+`hk.pkl` holds the checks, on top of the [loqui](https://github.com/srnnkls/loqui) Emacs Lisp
+blueprint. A commit runs the fast ones, a push runs all of them, and CI runs
+`mise run loqui:check` on Emacs 29.1, 30.1 and 31.1 on Linux and macOS.
 
 Each module is one file:
 
