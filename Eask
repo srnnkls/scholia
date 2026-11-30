@@ -14,7 +14,14 @@
 (source 'melpa)
 
 (depends-on "emacs" "29.1")
-(depends-on "cera" :repo "srnnkls/cera" :fetcher 'github)
+;; package-vc reads cera's requirements from every file it ships, and the
+;; integration files name cera itself, which recurses activating it on Emacs
+;; 30 and later.  `:ignored-files' keeps that read to cera.el; the files are
+;; still installed.
+(depends-on "cera" :vc '(cera :url "https://github.com/srnnkls/cera"
+                              :ignored-files ("cera-frame.el"
+                                              "corfu-cera.el"
+                                              "evil-cera.el")))
 
 (development
  (depends-on "corfu")
@@ -41,8 +48,9 @@
   '("test/scholia*.el" (:exclude "test/scholia-herdr-test.el"))
   "File spec for the ERT suites, which `files' deliberately does not ship.")
 
-;; Git exports GIT_DIR and GIT_INDEX_FILE to its hooks, so package-build's
-;; git calls for the cera recipe would act on this repository, not the clone.
+;; Installing cera clones it with git.  Git exports GIT_DIR and
+;; GIT_INDEX_FILE to its hooks, which would point that clone at this
+;; repository instead.
 (setenv "GIT_DIR")
 (setenv "GIT_INDEX_FILE")
 

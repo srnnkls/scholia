@@ -4,32 +4,28 @@ import ".loqui/hk/elisp.pkl"
 
 local elispGlob = List("**/*.el", "Eask")
 
-// Two eask commands at once break each other: each writes the cera recipe
-// under .eask while loading Eask, and `eask run script' hands its command
-// over through one file under ~/.eask.
-local function serial(steps: Mapping<String, Step>): Mapping<String, Step> = new {
-  for (name, step in steps) {
-    [name] = (step) { exclusive = true }
-  }
-}
-
+// `eask run script' hands its command over through the one file ~/.eask/run,
+// so the script steps run one after another.
 hooks = gate.standard(
   new Mapping<String, Step> {
-    ...serial(elisp.fast)
-    ...serial(new Mapping<String, Step> {
-      ["elisp-compile-tests"] {
-        glob = elispGlob
-        check = "eask run script compile-tests"
-      }
-      ["elisp-indent-tests"] {
-        glob = elispGlob
-        check = "eask run script indent"
-      }
-    })
+    ...elisp.fast
+    ["elisp-compile-tests"] {
+      glob = elispGlob
+      check = "eask run script compile-tests"
+    }
+    ["elisp-indent-tests"] {
+      glob = elispGlob
+      depends = "elisp-compile-tests"
+      check = "eask run script indent"
+    }
     ["generated-untracked"] {
       check = #"! git ls-files | grep -E '\.elc$|(^|/)(\.eask|build|dist)/'"#
     }
   },
-  serial(elisp.heavy),
+  (elisp.heavy) {
+    ["elisp-test"] {
+      depends = "elisp-indent-tests"
+    }
+  },
   new Mapping<String, Step> { ...elisp.fixers }
 )
