@@ -185,18 +185,19 @@ its terminator 23, line three 24-35 and its terminator 36.")
   "A note is a pane beside the chain's last line, from the annotation column."
   (scholia-test-with-temp-file-buffer _buffer scholia-overlay-test--three-lines
     (scholia-mode 1)
-    (let* ((chain (scholia-create-chain 1 17 "across two lines"))
-           (shown (car (scholia-render--notes)))
-           (overlay (car (cera-shown-overlays shown)))
-           (rendered (substring-no-properties (scholia-render-note chain))))
-      (should (= 1 (length (scholia-render--notes))))
-      (should (= (overlay-start overlay) 23))
-      (should (equal rendered
-                     (concat (make-string (- scholia-annotation-column 11) ?\s)
-                             "across two lines")))
-      (scholia-delete-chain (car chain))
-      (should-not (scholia-render--notes))
-      (should-not (overlay-buffer overlay)))))
+    (cl-letf (((symbol-function 'cera--display-widths) (lambda () '((nil . 200)))))
+      (let* ((chain (scholia-create-chain 1 17 "across two lines"))
+             (shown (car (scholia-render--notes)))
+             (overlay (car (cera-shown-overlays shown)))
+             (rendered (substring-no-properties (scholia-render-note chain))))
+        (should (= 1 (length (scholia-render--notes))))
+        (should (= (overlay-start overlay) 23))
+        (should (equal rendered
+                       (concat (make-string (- scholia-annotation-column 11) ?\s)
+                               "across two lines")))
+        (scholia-delete-chain (car chain))
+        (should-not (scholia-render--notes))
+        (should-not (overlay-buffer overlay))))))
 
 (ert-deftest scholia-overlay-gives-each-annotation-a-pane-of-its-own ()
   "The note and each reply are panes of their own, wrapped beside the line.
