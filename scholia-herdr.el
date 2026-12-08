@@ -11,13 +11,15 @@
 
 ;;; Commentary:
 
-;; Sends rendered annotations to an agent or pane managed by herdr.
+;; Sends rendered annotations to an agent or terminal managed by herdr.
 
 ;;; Code:
 
 (require 'cl-lib)
 (require 'seq)
 (require 'herdr)
+(require 'herdr-agent)
+(require 'herdr-input)
 (require 'scholia-core)
 (require 'scholia-db)
 (require 'scholia-export)
@@ -27,12 +29,11 @@
   (or scholia-herdr-send-format scholia-export-format))
 
 (defun scholia-herdr--entries ()
-  "Return the agents and panes available to receive a send."
+  "Return the agents and plain terminals available to receive a send."
   (append (herdr-agent-sessions)
-          (mapcar (lambda (pane)
-                    (append `((kind . "herdr") (session . ,herdr-session))
-                            pane))
-                  (herdr-panes))))
+          (mapcar (lambda (terminal) (cons '(kind . "herdr") terminal))
+                  (seq-remove #'scholia-herdr--agent-p
+                              (herdr-terminal-entries)))))
 
 (defun scholia-herdr--entry ()
   "Return the target entry chosen for a send."
@@ -42,7 +43,7 @@
              (lambda (entry)
                (equal scholia-herdr-default-target
                       (or (alist-get 'name entry)
-                          (alist-get 'pane_id entry))))
+                          (alist-get 'terminal_id entry))))
              entries)
             (user-error "No herdr target named %s"
                         scholia-herdr-default-target))
@@ -50,21 +51,20 @@
 
 (defun scholia-herdr--agent-p (entry)
   "Return non-nil when ENTRY represents an agent."
-  (assq 'agent entry))
+  (alist-get 'agent entry))
 
 (defun scholia-herdr--target (entry)
   "Return the API target named by ENTRY."
   (if (scholia-herdr--agent-p entry)
-      (or (alist-get 'name entry) (alist-get 'pane_id entry))
-    (alist-get 'pane_id entry)))
+      (or (alist-get 'name entry) (alist-get 'terminal_id entry))
+    (alist-get 'terminal_id entry)))
 
 (defun scholia-herdr--send-record (entry format scope)
   "Return the send record for ENTRY, FORMAT, and SCOPE."
   (scholia-db-make-send
-   :kind (if (scholia-herdr--agent-p entry) 'agent 'pane)
+   :kind (if (scholia-herdr--agent-p entry) 'agent 'terminal)
    :target (scholia-herdr--target entry)
    :label (alist-get 'label entry)
-   :herdr-session (alist-get 'session entry)
    :format format
    :scope scope))
 
@@ -80,11 +80,11 @@
    annotations))
 
 (defun scholia-herdr--dispatch (entry text)
-  "Send TEXT to ENTRY through its herdr session."
-  (herdr-with-session (alist-get 'session entry)
+  "Send TEXT to ENTRY's herdr terminal."
+  (let ((terminal (alist-get 'terminal_id entry)))
     (if (scholia-herdr--agent-p entry)
-        (herdr-api-agent-prompt (scholia-herdr--target entry) text)
-      (herdr-api-pane-send-text (scholia-herdr--target entry) text))))
+        (herdr-agent-prompt terminal text)
+      (herdr-input-send terminal text))))
 
 (defun scholia-herdr--send (annotations payload format scope persist)
   "Send ANNOTATIONS as PAYLOAD in FORMAT and SCOPE.

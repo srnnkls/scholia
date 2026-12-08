@@ -121,7 +121,7 @@ Commands without a key:
 | *visible sessions* | the sessions drawn in annotated buffers besides the write target |
 | *source* | where an annotation's text lives: a file, a file at a revision, or a buffer |
 | *snapshot* | source text kept with a session so an export can show it after the source changed |
-| *send* | a record, kept on an annotation, of an export delivered to a herdr agent or pane |
+| *send* | a record, kept on an annotation, of an export delivered to a herdr agent or terminal |
 
 ## Documentation
 

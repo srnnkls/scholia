@@ -341,7 +341,7 @@ replacing an existing one.
 
 ## Sending to herdr
 
-`scholia-herdr` sends rendered annotations to an agent or pane managed through
+`scholia-herdr` sends rendered annotations to an agent or terminal managed through
 [herdr.el](https://github.com/srnnkls/herdr.el), which controls persistent herdr terminal
 workspaces. It is not part of the package; with herdr.el on the load path, load it from a checkout
 with `(require 'scholia-herdr)`.

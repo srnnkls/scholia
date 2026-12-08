@@ -397,7 +397,7 @@ with that record.")
   (plist-get send :at))
 
 (defun scholia-db-send-kind (send)
-  "Return whether SEND went to an agent or to a pane."
+  "Return whether SEND went to an agent or to a plain terminal."
   (plist-get send :kind))
 
 (defun scholia-db-send-target (send)

@@ -310,7 +310,7 @@ All options belong to the customization group `scholia`.
 | `scholia-export-compact-entry` | string | `- %p — %n` | line of an annotation; `%p` place, `%n` note, `%a` author, `%i` id, `%t` marked text inline |
 | `scholia-export-compact-reply` | string | `↳ %a%n` | line of a reply, set in by its depth; the entry's specs |
 | `scholia-export-compact-quote` | nil or string | `> ` | prefix of each line of the marked text under an entry; nil leaves it out |
-| `scholia-herdr-default-target` | nil or string | nil | herdr agent or pane to send to without asking |
+| `scholia-herdr-default-target` | nil or string | nil | herdr agent name or terminal id (`t5`) to send to without asking |
 | `scholia-herdr-send-format` | nil or format symbol | `compact` | format of herdr sends and Limen's message field; nil follows `scholia-export-format` |
 | `scholia-use-messages` | boolean | t | report actions in the echo area |
 
