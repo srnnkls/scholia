@@ -247,13 +247,17 @@ Applied once per level of depth, so a reply to a reply fades twice."
   "Whether working-tree buffers show annotations made against revisions."
   :type 'boolean)
 
+(defcustom scholia-record-authors t
+  "Whether a new annotation or reply stores who wrote it.
+The author is the git `user.name' and `user.email' of the buffer's
+repository.  It is stored whether or not `scholia-annotation-authors'
+draws it."
+  :type 'boolean)
+
 (defcustom scholia-annotation-authors nil
-  "Whether annotations record and show who wrote them.
-When non-nil, a new annotation or reply stores its author, the git
-`user.name' and `user.email' of the buffer's repository, and every
-stored author is drawn in a pane of its own under what they wrote.
-Nil records and draws none.  `scholia-toggle-annotation-authors' flips
-it in every buffer."
+  "Whether stored authors are drawn under what they wrote.
+Each is drawn in a pane of its own.  `scholia-toggle-annotation-authors'
+flips it in every buffer."
   :type 'boolean)
 
 (defcustom scholia-author-icon "nf-md-at"
@@ -263,6 +267,10 @@ it in every buffer."
 (defcustom scholia-author-icon-fallback "@"
   "Character drawn in front of an author where the Nerd Font is missing."
   :type '(choice (const :tag "None" nil) string))
+
+(defface scholia-author
+  '((t :inherit shadow))
+  "Face of the author drawn under a note or reply.")
 
 (defcustom scholia-annotation-column 85
   "Column where annotation text starts."

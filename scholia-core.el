@@ -735,7 +735,7 @@ holds no text on any line, or when the note read is empty."
           (scholia-mode 1))
         (scholia-core--session-state owner)
         (let ((chain (scholia-create-chain (car bounds) (cdr bounds) note nil owner)))
-          (when (and chain scholia-annotation-authors)
+          (when (and chain scholia-record-authors)
             (put (overlay-get (car chain) 'scholia--chain-id)
                  'scholia-author (scholia-core--author))
             (scholia-render-chain chain)))
@@ -969,7 +969,7 @@ the reply answers the annotation."
              (reply (scholia-db-make-annotation
                      (scholia-core--make-id) note
                      nil nil nil nil nil parent))
-             (reply (if scholia-annotation-authors
+             (reply (if scholia-record-authors
                         (scholia-db--with-fields reply :author (scholia-core--author))
                       reply)))
         (scholia-core--store
@@ -983,7 +983,7 @@ the reply answers the annotation."
     (scholia-core--report "No annotation at point")))
 
 (defun scholia-toggle-annotation-authors ()
-  "Turn recording and showing annotation authors on or off everywhere.
+  "Turn drawing annotation authors on or off everywhere.
 Every buffer showing annotations is drawn again to match."
   (interactive)
   (setq scholia-annotation-authors (not scholia-annotation-authors))

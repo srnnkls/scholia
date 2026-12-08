@@ -152,13 +152,15 @@ the dashboard and search show threads with the same nesting.
 
 ## Authors
 
-With `scholia-annotation-authors` on, every new annotation and reply records who wrote it: the
+Every new annotation and reply records who wrote it while `scholia-record-authors` is on: the
 `user.name` and `user.email` from `git config` in the buffer's repository, falling back to
-`user-full-name` and `user-mail-address`. Each stored author is drawn as a byline under what they
-wrote, behind the glyph `scholia-author-icon` (or `scholia-author-icon-fallback`).
+`user-full-name` and `user-mail-address`. Recording is on by default.
 
-`scholia-toggle-annotation-authors` turns recording and drawing on or off and redraws every
-annotated buffer. It is off by default.
+With `scholia-annotation-authors` on, each stored author is drawn as a byline under what they wrote,
+behind the glyph `scholia-author-icon` (or `scholia-author-icon-fallback`), in the face
+`scholia-author`.
+`scholia-toggle-annotation-authors` turns drawing on or off and redraws every annotated buffer.
+Drawing is off by default.
 
 ## Sessions
 

@@ -872,13 +872,15 @@ the replies already under it."
                       scholia-render--shown))))
 
 (ert-deftest scholia-core-authors-are-recorded-and-shown-only-when-on ()
-  "Authors are stored and drawn, without a face, only while the flag is on.
-The toggle flips it everywhere and draws the buffer again."
+  "Authors are stored while recording is on and drawn in their own face
+while drawing is.  The toggle flips drawing everywhere and draws the
+buffer again."
   (scholia-test-with-session-directory
     (scholia-test-with-temp-file-buffer _buffer scholia-core-test--source
       (setq-local scholia-session "authors")
       (setq-local scholia-project-root-function (lambda () nil))
-      (let ((scholia-annotation-authors nil)
+      (let ((scholia-record-authors nil)
+            (scholia-annotation-authors nil)
             (scholia-author-icon nil)
             (scholia-author-icon-fallback nil))
         (cl-letf (((symbol-function 'scholia-core--author)
@@ -891,6 +893,14 @@ The toggle flips it everywhere and draws the buffer again."
             (should-not (scholia-db-annotation-author
                          (scholia-core--chain-annotation chain)))
             (scholia-delete-annotation))
+          (setq scholia-record-authors t)
+          (scholia-annotate "hidden")
+          (let ((chain (scholia-core--select-chain)))
+            (should (= 1 (length (scholia-core-test--pane-texts chain))))
+            (should (equal (scholia-db-annotation-author
+                            (scholia-core--chain-annotation chain))
+                           "Ada <ada@example.org>"))
+            (scholia-delete-annotation))
           (setq scholia-annotation-authors t)
           (scholia-annotate "signed")
           (let ((chain (scholia-core--select-chain)))
@@ -900,9 +910,9 @@ The toggle flips it everywhere and draws the buffer again."
                            "Ada <ada@example.org>"))
             (should (equal (scholia-core-test--pane-texts chain)
                            `(("signed" ,(cadr (car (scholia-core-test--pane-texts chain))))
-                             ("Ada <ada@example.org>" nil)
+                             ("Ada <ada@example.org>" scholia-author)
                              ("answered" ,(cadr (nth 2 (scholia-core-test--pane-texts chain))))
-                             ("Ada <ada@example.org>" nil))))
+                             ("Ada <ada@example.org>" scholia-author))))
             (scholia-mode -1)
             (scholia-mode 1)
             (let ((chain (car (scholia-buffer-chains))))
@@ -911,6 +921,25 @@ The toggle flips it everywhere and draws the buffer again."
               (should-not scholia-annotation-authors)
               (should (equal (mapcar #'car (scholia-core-test--pane-texts chain))
                              '("signed" "answered"))))))))))
+
+(ert-deftest scholia-core-a-restored-note-without-replies-shows-its-author ()
+  (scholia-test-with-session-directory
+    (scholia-test-with-temp-file-buffer _buffer scholia-core-test--source
+      (setq-local scholia-session "restored-author")
+      (setq-local scholia-project-root-function (lambda () nil))
+      (let ((scholia-annotation-authors t)
+            (scholia-author-icon nil)
+            (scholia-author-icon-fallback nil))
+        (cl-letf (((symbol-function 'scholia-core--author)
+                   (lambda () "Ada <ada@example.org>")))
+          (scholia-mode 1)
+          (goto-char 1)
+          (scholia-annotate "solo")
+          (scholia-mode -1)
+          (scholia-mode 1)
+          (should (equal (mapcar #'car (scholia-core-test--pane-texts
+                                        (car (scholia-buffer-chains))))
+                         '("solo" "Ada <ada@example.org>"))))))))
 
 (ert-deftest scholia-core-deletes-a-reply-chosen-like-a-reply-target ()
   "Delete asks which annotation of the thread goes, as reply does.

@@ -20,8 +20,9 @@ All notable changes to scholia are recorded here.
   below it with `scholia-note-placement` set to `below`. They wrap at `scholia-note-width`.
 - A reply can answer a reply: `scholia-reply-to` asks what it answers once an annotation has
   replies.
-- `scholia-annotation-authors` records the git user of new annotations and replies and draws a
-  byline under each; `scholia-toggle-annotation-authors` turns it on or off everywhere.
+- `scholia-record-authors` records the git user of new annotations and replies;
+  `scholia-annotation-authors` draws a byline under each, and `scholia-toggle-annotation-authors`
+  turns drawing on or off everywhere.
 - `scholia-render-color-function` lets a buffer colour notes and replies by its own rule.
 - `scholia-annotation-editor` set to `inline` reads notes in a field under the annotated lines,
   with completion of earlier notes and of file names after `@`. `scholia-edit-annotation` changes

@@ -41,11 +41,11 @@
 
 (defun scholia-render--author-pane (id author indent)
   "Return the pane ID naming AUTHOR, set in by INDENT, or nil for none.
-It carries no face, so it reads as a byline under what was written
-rather than as more of it."
+It is drawn in `scholia-author', so it reads as a byline under what was
+written rather than as more of it."
   (when (and scholia-annotation-authors author)
     (cera-pane :id id :kind 'readonly :bracket nil :indent indent
-               :max-width scholia-note-width
+               :max-width scholia-note-width :face 'scholia-author
                :text (concat (when-let* ((glyph (scholia-edit-glyph
                                                  scholia-author-icon
                                                  scholia-author-icon-fallback)))

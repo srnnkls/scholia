@@ -276,7 +276,8 @@ All options belong to the customization group `scholia`.
 | `scholia-emphasis-shade` | natural number | 30 | percent the annotation under point deepens |
 | `scholia-reply-tint-step` | float | 0.35 | share of saturation a reply loses per level |
 | `scholia-render-reply-indent` | natural number | 2 | columns a reply is set in per level |
-| `scholia-annotation-authors` | boolean | nil | record and draw who wrote each annotation and reply |
+| `scholia-record-authors` | boolean | t | record who wrote each new annotation and reply |
+| `scholia-annotation-authors` | boolean | nil | draw who wrote each annotation and reply |
 | `scholia-author-icon` | nil or string | `"nf-md-at"` | Nerd Font glyph in front of an author |
 | `scholia-author-icon-fallback` | nil or string | `"@"` | character in front of an author without the Nerd Font |
 | `scholia-show-revision-annotations` | boolean | nil | draw annotations made against revisions in working-tree buffers |
@@ -348,8 +349,8 @@ The source operations are `retrieve`, `open` and `describe`. The built-in access
 
 ## Faces
 
-scholia defines no faces of its own. Underlines and notes are drawn in computed session or author
-colours, configured through the options above. The inline field and its bracket use cera's faces
+Underlines and notes are drawn in computed session or author colours, configured through the
+options above. An author's byline is drawn in `scholia-author`, which inherits `shadow`. The inline field and its bracket use cera's faces
 `cera-body`, `cera-border` and `cera-source`. The pull request thread buffer uses Magit's and
 `diff-mode`'s faces.
 
