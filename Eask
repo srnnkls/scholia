@@ -14,8 +14,17 @@
 (source 'melpa)
 
 (depends-on "emacs" "29.1")
-(depends-on "cera" :repo "srnnkls/cera" :fetcher 'github)
+;; package-vc reads cera's requirements from every file it ships, and the
+;; integration files name cera itself, which recurses activating it on Emacs
+;; 30 and later.  `:ignored-files' keeps that read to cera.el; the files are
+;; still installed.
+(depends-on "cera" :vc '(cera :url "https://github.com/srnnkls/cera"
+                              :ignored-files ("cera-frame.el"
+                                              "corfu-cera.el"
+                                              "evil-cera.el")))
 
+;; `eask lint package' installs a missing package-lint into eask's global
+;; directory, and the package list it then lints against has lost cera.
 (development
  (depends-on "corfu")
  (depends-on "evil")
@@ -23,7 +32,8 @@
  (depends-on "magit")
  (depends-on "magit-section")
  (depends-on "marginalia")
- (depends-on "org-remark"))
+ (depends-on "org-remark")
+ (depends-on "package-lint"))
 
 (load-paths "./test")
 
@@ -41,45 +51,29 @@
   '("test/scholia*.el" (:exclude "test/scholia-herdr-test.el"))
   "File spec for the ERT suites, which `files' deliberately does not ship.")
 
-(script "test"
-        ;; `eask-file-root' is only assigned after this file finishes loading,
-        ;; so the Eask file's own directory has to come from `load-file-name'.
-        (let* ((default-directory (file-name-directory load-file-name))
-               (files (eask-expand-file-specs scholia-test-file-spec)))
-          (unless files
-            (error "No test file matches %S under %s"
-                   scholia-test-file-spec default-directory))
-          (mapconcat #'identity
-                     (cons "eask test ert"
-                           (mapcar #'shell-quote-argument files))
-                     " ")))
+;; Installing cera clones it with git.  Git exports GIT_DIR and
+;; GIT_INDEX_FILE to its hooks, which would point that clone at this
+;; repository instead.
+(setenv "GIT_DIR")
+(setenv "GIT_INDEX_FILE")
 
-(defun scholia-eask-command (command files)
-  "Return COMMAND followed by shell-quoted FILES."
-  (mapconcat #'identity
-             (cons command (mapcar #'shell-quote-argument files))
-             " "))
+;; Cloning cera would also record its checkout in the project list, a file
+;; outside .eask.
+(setq package-vc-register-as-project nil)
+
+(load (expand-file-name ".loqui/elisp/strict.el"
+                        (file-name-directory load-file-name))
+      nil t)
+
+(script "test" (loqui-eask-command "eask test ert" scholia-test-file-spec))
 
 (script "compile-tests"
-        (scholia-eask-command
-         "eask compile --strict"
-         (eask-expand-file-specs scholia-test-file-spec)))
+        (loqui-eask-command "eask compile --strict" scholia-test-file-spec))
 
 (script "indent"
-        (scholia-eask-command
-         "eask lint indent --strict"
-         (append (eask-expand-file-specs scholia-source-file-spec)
-                 (eask-expand-file-specs scholia-test-file-spec))))
-
-(script "checkdoc"
-        (scholia-eask-command
-         "eask lint checkdoc --strict"
-         (eask-expand-file-specs scholia-source-file-spec)))
-
-(script "package"
-        (scholia-eask-command
-         "eask lint package --strict"
-         (eask-expand-file-specs scholia-source-file-spec)))
+        (loqui-eask-command "eask lint indent --strict"
+                            (append scholia-source-file-spec
+                                    scholia-test-file-spec)))
 
 (script "clean-generated"
         (concat
@@ -93,7 +87,3 @@
 (add-hook 'eask-before-lint/indent-hook
           (lambda ()
             (mapc #'load (eask-expand-file-specs scholia-test-file-spec))))
-
-(add-hook 'eask-before-compile-hook
-          (lambda ()
-            (setq byte-compile-error-on-warn t)))

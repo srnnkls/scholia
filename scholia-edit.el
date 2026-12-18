@@ -24,7 +24,7 @@
 (require 'cera)
 
 (declare-function scholia-session-name "scholia-core")
-(declare-function nerd-icons-mdicon "nerd-icons")
+(declare-function nerd-icons-mdicon "ext:nerd-icons" (icon-name &rest args))
 
 ;; Corfu and Evil, where they are installed, complete in and type into the
 ;; field.  Each integration is its own file, so it is loaded only when the
