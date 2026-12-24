@@ -82,10 +82,24 @@ A note is a read-only [cera](https://github.com/srnnkls/cera) pane. Where it goe
 - `beside`, the default, draws the note to the right of the chain's last line, starting at
   `scholia-annotation-column` (85).
 - `below` draws it on lines of its own under the chain's last line, from the left edge.
+- `right` aligns the ends of rows at the window's right edge. When a note would overlap
+  the source it starts below it. On versions of cera without `cera-pane-right-padding`,
+  this falls back to `beside`.
 
 A note wraps at the window's edge or at `scholia-note-width` columns (80), whichever comes first. Set
 `scholia-note-width` to nil to wrap at the window's edge only. The buffer text, the modified flag
 and the undo history never see a note.
+
+To give the note and its replies a different face, set `scholia-note-face-function`.
+It receives the session colour and the depth of the reply. A depth of zero means the
+root note. A display prefix appears only on that root and stays out of exports.
+
+```emacs-lisp
+(setq scholia-note-prefix "◇ "
+      scholia-note-face-function
+      (lambda (_color depth)
+        (if (zerop depth) 'variable-pitch 'shadow)))
+```
 
 Every session has a colour of its own. The first time a session is drawn it claims the first colour
 of `scholia-session-colors` that no other session holds, and stores it in the session's database.

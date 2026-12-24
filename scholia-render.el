@@ -127,9 +127,10 @@ turn is marked with its status glyph."
           (append
            (list (cera-pane :id chain-id :kind 'readonly :bracket nil
                             :max-width scholia-note-width
-                            :face (scholia-color-note-face
-                                   (scholia-render-color owner chain-id) 0)
-                            :text (concat (funcall mark 'root
+                            :face (funcall scholia-note-face-function
+                                           (scholia-render-color owner chain-id) 0)
+                            :text (concat scholia-note-prefix
+                                          (funcall mark 'root
                                                    (if glimpse
                                                        (plist-get glimpse :text)
                                                      (overlay-get head 'scholia-annotation)))
@@ -140,8 +141,8 @@ turn is marked with its status glyph."
                       (cera-pane :id (cons chain-id 'folded) :kind 'readonly
                                  :max-width scholia-note-width
                                  :bracket nil :indent scholia-render-reply-indent
-                                 :face (scholia-color-note-face
-                                        (scholia-render-color owner chain-id) 1)
+                                 :face (funcall scholia-note-face-function
+                                                (scholia-render-color owner chain-id) 1)
                                  :text (scholia-thread-folded folded))))
            (apply
             #'append
@@ -151,9 +152,9 @@ turn is marked with its status glyph."
                  (list (cera-pane :id (cons chain-id index) :kind 'readonly
                                   :max-width scholia-note-width
                                   :bracket nil :indent indent
-                                  :face (scholia-color-note-face
-                                         (scholia-render-color owner chain-id reply)
-                                         depth)
+                                  :face (funcall scholia-note-face-function
+                                                 (scholia-render-color owner chain-id reply)
+                                                 depth)
                                   :text (funcall mark reply
                                                  (scholia-db-annotation-text reply)))
                        (scholia-render--author-pane
@@ -172,10 +173,14 @@ Return the shown note, or nil for an empty CHAIN or while
     (let ((chain-id (overlay-get (car chain) 'scholia--chain-id)))
       (scholia-render-forget chain-id)
       (when (and scholia-display (not (memq chain-id scholia-render--hidden)))
-        (let ((shown (cera-pane-show (scholia-render--panes chain)
-                                     (overlay-end (car (last chain)))
-                                     (and (eq scholia-note-placement 'beside)
-                                          scholia-annotation-column))))
+        (let* ((column (pcase scholia-note-placement
+                         ('beside scholia-annotation-column)
+                         ('right (if (boundp 'cera-pane-right-padding)
+                                     'right
+                                   scholia-annotation-column))))
+               (shown (cera-pane-show (scholia-render--panes chain)
+                                      (overlay-end (car (last chain)))
+                                      column)))
           (push (cons chain-id shown) scholia-render--shown)
           shown)))))
 

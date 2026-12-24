@@ -16,6 +16,7 @@
 
 ;;; Code:
 
+(declare-function scholia-color-note-face "scholia-color" (color depth))
 (declare-function project-current "project")
 (declare-function project-root "project")
 (declare-function projectile-project-root "ext:projectile")
@@ -338,6 +339,18 @@ flips it in every buffer."
   '((t :inherit shadow))
   "Face of the author drawn under a note or reply.")
 
+(defcustom scholia-note-face-function #'scholia-color-note-face
+  "Function choosing the face of a displayed note or reply.
+Called with the session colour and reply depth (zero for the root).
+Return a face name or face attributes.  This affects the read-only
+panes, leaving source underlines and the editor alone."
+  :type 'function)
+
+(defcustom scholia-note-prefix nil
+  "String to display before the root note of a thread, or nil.
+The prefix belongs to the pane only.  It is never stored or exported."
+  :type '(choice (const :tag "None" nil) string))
+
 (defcustom scholia-annotation-column 85
   "Column where annotation text starts."
   :type 'natnum)
@@ -352,8 +365,9 @@ reads at the width code is written in; nil leaves it to the window."
   "Where a note is drawn against the last line it annotates.
 `beside' draws it to the right of the line, from
 `scholia-annotation-column'; `below' draws it on lines of its own under
-the line, from the left edge."
-  :type '(choice (const beside) (const below)))
+the line, from the left edge.  `right' aligns rows to the window's
+right edge, falling back to `beside' on older Cera versions."
+  :type '(choice (const beside) (const below) (const right)))
 
 (defcustom scholia-search-region-lines-delta 2
   "How many lines around its stored position annotated text is searched.
