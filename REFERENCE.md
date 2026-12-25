@@ -86,6 +86,14 @@ under it. Asks which annotation when point is in several, and which part of the 
 annotation has replies. Signals a `user-error` when the turn, or a reply under it, is
 `scholia-thread-read-only-p`.
 
+### scholia-delete-annotations
+
+Delete every annotation reaching into the active region, or every annotation of the buffer without
+one, replies included, in each session drawn there. Asks to confirm the count, stores the change at
+once, and returns how many went. From Lisp, `(scholia-delete-annotations BEG END)` takes a region
+and `(scholia-delete-annotations)` the buffer, without asking. To empty a whole session, use
+`scholia-session-clear`.
+
 ### scholia-reply-to
 
 `C-c C-r`. Read a reply in the minibuffer and store it under the annotation at point, in the

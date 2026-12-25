@@ -35,6 +35,7 @@ All notable changes to scholia are recorded here.
   Hidden annotations stay attached and follow edits.
 - `scholia-session-clear` empties a session and keeps it: of the threads whose first note was sent,
   or with a prefix argument of everything.
+- `scholia-delete-annotations` deletes every annotation in a region or a buffer, replies included.
 - `scholia-dispatch` (`C-c C-s`) offers every command from one transient menu.
 - The dashboard is laid out like the herdr dashboard: a session line with counts and state, one
   row per annotation with aligned fields, marks drawn in a gutter, and the rest of a note, its
@@ -64,6 +65,7 @@ All notable changes to scholia are recorded here.
 ### Fixed
 
 - Deleting an annotation removes its note too.
+- Deleting an annotation takes its replies out of the session rather than leaving them orphaned.
 - `scholia-session-delete` redraws every buffer that annotated into the deleted session.
 - `scholia-session-create` stores the session it leaves before switching.
 - Dashboard headings no longer print a literal `%s` over two lines.
