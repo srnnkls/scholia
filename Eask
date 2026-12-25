@@ -1,7 +1,7 @@
 ;; -*- mode: eask; lexical-binding: t -*-
 
 (package "scholia"
-         "0.1.0"
+         "0.2.0"
          "Annotations as work items")
 
 (website-url "https://github.com/srnnkls/scholia")
