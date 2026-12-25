@@ -37,6 +37,8 @@
 ;;;###autoload
 (autoload 'scholia-delete-annotation "scholia-core" nil t)
 ;;;###autoload
+(autoload 'scholia-delete-annotations "scholia-core" nil t)
+;;;###autoload
 (autoload 'scholia-reply-to "scholia-core" nil t)
 ;;;###autoload
 (autoload 'scholia-view-step "scholia-view" nil t)

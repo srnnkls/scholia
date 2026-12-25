@@ -137,6 +137,8 @@ old one. The annotation keeps its id, range, session, colour and replies. With t
 the note steps aside while the field is open and returns however the field closes.
 
 `scholia-delete-annotation` (`C-c C-d`) deletes the annotation at point and its note.
+`scholia-delete-annotations` deletes every annotation in the region, or in the whole buffer without
+one, after confirming the count; `scholia-session-clear` with `C-u` does the same for a session.
 
 When point is in several annotations, both commands ask which one you mean, showing each
 candidate's session, text and id. Once the annotation has replies, they ask which part of the

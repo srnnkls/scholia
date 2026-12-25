@@ -182,6 +182,46 @@ its terminator at 37.")
                         (scholia-core-test--stored (scholia-session-file) file))
                        '("kept")))))))
 
+(ert-deftest scholia-core-deletes-every-annotation-in-a-region-or-the-buffer ()
+  "A region takes the annotations reaching into it, replies and all.
+Without one the whole buffer goes, confirmed first when asked
+interactively, and nothing comes back after a reload."
+  (scholia-test-with-session-directory
+    (scholia-test-with-temp-file-buffer buffer scholia-core-test--source
+      (let ((file (buffer-file-name buffer))
+            (annotate (lambda (beg end text)
+                        (goto-char end)
+                        (set-mark beg)
+                        (activate-mark)
+                        (scholia-annotate text)
+                        (deactivate-mark))))
+        (setq-local transient-mark-mode t)
+        (setq-local scholia-session "batch")
+        (setq-local scholia-project-root-function (lambda () nil))
+        (scholia-mode 1)
+        (funcall annotate 1 6 "alpha")
+        (goto-char 1)
+        (scholia-reply-to "on alpha"
+                          (scholia-core--chain-id (car (scholia-buffer-chains))))
+        (funcall annotate 12 17 "gamma")
+        (funcall annotate 25 32 "epsilon")
+        (should (= (scholia-delete-annotations 14 20) 1))
+        (should (equal (mapcar #'scholia-core-test--chain-text (scholia-buffer-chains))
+                       '("alpha" "epsilon")))
+        (should (equal (scholia-core-test--texts
+                        (scholia-core-test--stored (scholia-session-file) file))
+                       '("alpha" "epsilon" "on alpha")))
+        (let ((asked nil))
+          (cl-letf (((symbol-function 'yes-or-no-p)
+                     (lambda (prompt) (setq asked prompt) t)))
+            (call-interactively #'scholia-delete-annotations))
+          (should (equal asked "Delete 2 annotations in the buffer? ")))
+        (should-not (scholia-buffer-chains))
+        (should-not (scholia-core-test--stored (scholia-session-file) file))
+        (scholia-mode -1)
+        (scholia-mode 1)
+        (should-not (scholia-buffer-chains))))))
+
 (ert-deftest scholia-core-deleting-an-annotation-removes-the-note-drawn-for-it ()
   "A deleted annotation leaves no note behind.
 The note is its own overlay, found by chain id rather than reached
@@ -1135,6 +1175,7 @@ The root's sends are read from the store; a queued turn stays editable."
         (cl-letf (((symbol-function 'completing-read)
                    (lambda (_prompt candidates &rest _) (car (car candidates)))))
           (scholia-core-test--refuses (scholia-delete-annotation)))
+        (scholia-core-test--refuses (scholia-delete-annotations))
         (should (scholia-buffer-chains))
         (scholia-save-annotations)
         (should (equal (scholia-core-test--texts

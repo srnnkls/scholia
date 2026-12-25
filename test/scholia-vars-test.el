@@ -139,6 +139,7 @@ streams in the report."
     scholia-save-annotations
     scholia-annotate
     scholia-delete-annotation
+    scholia-delete-annotations
     scholia-reply-to
     scholia-goto-next-annotation
     scholia-goto-previous-annotation

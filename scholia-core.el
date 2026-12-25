@@ -899,15 +899,44 @@ bring it back."
   (if-let* ((chain (scholia-core--select-chain)))
       (let ((target (scholia-core--read-in-thread chain "Delete: ")))
         (if (equal target (scholia-core--chain-id chain))
-            (let ((owner (or (scholia-chain-owner chain) (scholia-session-name))))
-              (scholia-core--refuse-sent-thread chain)
-              (scholia-core--state-put
-               owner :deleted
-               (cons target (scholia-core--state-get owner :deleted)))
-              (scholia-render-forget (overlay-get (car chain) 'scholia--chain-id))
-              (mapc #'delete-overlay chain))
+            (scholia-core--delete-thread chain)
           (scholia-core--delete-reply chain target)))
     (scholia-core--report "No annotation at point")))
+
+(defun scholia-delete-annotations (&optional beg end confirm)
+  "Delete every annotation reaching into BEG..END, replies and all.
+Without BEG and END, every annotation of the buffer goes.  Each session
+drawn in the buffer loses its annotations there, and the change is
+stored at once.  A sent turn in any of the threads refuses the whole
+deletion (AD-11).  Interactively the active region bounds them, and with
+CONFIRM the count is asked about first.  Return how many were deleted."
+  (interactive (if (use-region-p)
+                   (list (region-beginning) (region-end) t)
+                 (list nil nil t)))
+  (let* ((scope (if beg "region" "buffer"))
+         (chains (if beg
+                     (seq-filter (lambda (chain)
+                                   (and (< (overlay-start (car chain)) end)
+                                        (> (overlay-end (car (last chain))) beg)))
+                                 (scholia-buffer-chains))
+                   (scholia-buffer-chains)))
+         (count (length chains))
+         (plural (if (= count 1) "" "s")))
+    (mapc #'scholia-core--refuse-sent-thread chains)
+    (cond
+     ((null chains)
+      (when confirm (scholia-core--report "No annotation in the %s" scope))
+      0)
+     ((and confirm
+           (not (yes-or-no-p (format "Delete %d annotation%s in the %s? "
+                                     count plural scope))))
+      0)
+     (t
+      (mapc #'scholia-core--delete-thread chains)
+      (scholia-save-annotations)
+      (when confirm
+        (scholia-core--report "Deleted %d annotation%s" count plural))
+      count))))
 
 (defun scholia-core--read-over (chain &optional initial)
   "Read a new text for CHAIN's thread, starting from INITIAL.
@@ -1037,6 +1066,27 @@ The replies are those the store or the buffer holds, however deep
          (mapcar (lambda (entry) (scholia-db-annotation-id (cdr entry)))
                  (scholia-thread-descendants (scholia-core--chain-annotation chain)
                                              (scholia-core--known-turns chain))))))
+
+(defun scholia-core--delete-thread (chain)
+  "Delete CHAIN, its note, and every reply under it from its session.
+A save keeps a reply whose annotation is missing, since a save cannot
+tell a deleted annotation from one it could not place, so the replies
+are taken out of the record here.  The annotation goes at the next save,
+and a reload meanwhile does not bring it back.  A sent turn in the
+thread refuses the deletion (AD-11)."
+  (scholia-core--refuse-sent-thread chain)
+  (let ((key (overlay-get (car chain) 'scholia--chain-id))
+        (owner (or (scholia-chain-owner chain) (scholia-session-name))))
+    (scholia-core--state-put owner :deleted
+                             (cons (scholia-core--chain-id chain)
+                                   (scholia-core--state-get owner :deleted)))
+    (when-let* ((replies (alist-get key scholia--replies)))
+      (let ((record (scholia-core--chain-record chain)))
+        (dolist (entry replies)
+          (scholia-db-remove-annotation (car record) (cdr record)
+                                        (scholia-db-annotation-id (cdr entry))))))
+    (setq scholia--replies (assq-delete-all key scholia--replies))
+    (scholia-delete-chain (car chain))))
 
 (defun scholia-core--delete-reply (chain id)
   "Delete the reply ID under CHAIN, and the replies under it, from its session.

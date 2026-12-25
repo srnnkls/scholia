@@ -78,6 +78,9 @@ to, so the two menus can be read as one."
     ("e" "edit" scholia-edit-annotation)
     ("r" "reply" scholia-view-reply)
     ("x" "delete" scholia-delete-annotation)
+    ("D" scholia-delete-annotations
+     :description (lambda ()
+                    (if (use-region-p) "delete in region" "delete in buffer")))
     ("]" "next" scholia-goto-next-annotation :transient t)
     ("[" "previous" scholia-goto-previous-annotation :transient t)
     ("/" "search" scholia-search)]
